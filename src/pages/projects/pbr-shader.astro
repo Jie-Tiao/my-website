@@ -23,7 +23,7 @@ const stages = [
         <h1>Unity PBR<br />Shader<span>From BRDF to material response.</span></h1>
         <div class="hero-copy"><p>Implementing a physically based shader in Unity, integrating environment lighting, and tracing visual differences back to the math and material inputs.</p></div>
         <dl class="metadata"><div><dt>MY WORK</dt><dd>Shader implementation &amp; debugging</dd></div><div><dt>ENVIRONMENT</dt><dd>Unity 2022.3 · Built-in</dd></div><div><dt>REFERENCE</dt><dd>Unity Standard source</dd></div></dl>
-        <figure class="hero-render"><div class="hero-image"><img src="/projects/pbr-shader/custom-bronze-combined.png" alt="Refined bronze Corinthian helmet reflecting the Mirrored Hall environment" width="1920" height="1080" fetchpriority="high" /></div><figcaption><span>Bronze / Custom PBR · Mirrored Hall environment</span></figcaption></figure>
+        <figure class="hero-render"><div class="hero-image"><img src="/projects/pbr-shader/custom-bronze-combined-1920.webp" srcset="/projects/pbr-shader/custom-bronze-combined-960.webp 960w, /projects/pbr-shader/custom-bronze-combined-1920.webp 1920w" sizes="100vw" alt="Refined bronze Corinthian helmet reflecting the Mirrored Hall environment" width="1920" height="1080" fetchpriority="high" /></div><figcaption><span>Bronze / Custom PBR · Mirrored Hall environment</span></figcaption></figure>
       </header>
 
       <nav class="chapter-nav" aria-label="Project sections"><div class="wrap"><a href="#comparison">00 / Comparison</a><a href="#overview">01 / Overview</a><a href="#lighting">02 / Lighting</a><a href="#debugging">03 / Debugging</a><a href="#reflection">04 / Takeaways</a></div></nav>
@@ -31,7 +31,7 @@ const stages = [
       <section id="comparison" class="wrap chapter">
         <p class="eyebrow">00 / Visual reference</p><h2>Comparing with<br />Unity Standard.</h2>
         <p class="intro">After aligning the shading conventions and smoothness inputs, the helmet materials produced a close visual match in the tested scene.</p>
-        <div class="comparison-grid"><PBRComparison material="Bronze" custom="/projects/pbr-shader/custom-bronze-combined.png" standard="/projects/pbr-shader/standard-bronze-combined.png" id="bronze-comparison" /><PBRComparison material="Oxidized metal" custom="/projects/pbr-shader/custom-rust-combined.png" standard="/projects/pbr-shader/standard-rust-combined.png" id="rust-comparison" /></div>
+        <div class="comparison-grid"><PBRComparison material="Bronze" custom="/projects/pbr-shader/custom-bronze-combined-crop.webp" standard="/projects/pbr-shader/standard-bronze-combined-crop.webp" id="bronze-comparison" /><PBRComparison material="Oxidized metal" custom="/projects/pbr-shader/custom-rust-combined-crop.webp" standard="/projects/pbr-shader/standard-rust-combined-crop.webp" id="rust-comparison" /></div>
         <p class="comparison-note">The tested materials and scene show a close visual match, with subtle local brightness differences remaining along the lower cheek guards, most visibly in bronze. Both pairs use the same crop and scale; the implementation focuses on opaque ForwardBase shading.</p>
       </section>
 
@@ -48,9 +48,9 @@ const stages = [
           <div class="lighting-formula"><span class="formula">f<sub>specular</sub> = D × V × F</span><p>D describes the microfacet normal distribution; V includes masking, shadowing, and denominator normalization; F is Fresnel reflectance.</p></div>
           <h3 class="breakdown-heading">Lighting breakdown</h3>
           <div class="lighting-breakdown" aria-label="Lighting contributions on the bronze helmet">
-            <article><PBRCapture src="/projects/pbr-shader/direct.png" title="Direct lighting" alt="Bronze helmet with direct lighting only: concentrated highlights and mostly dark unlit regions" /><p>Main-light diffuse and specular contributions.</p></article>
-            <article><PBRCapture src="/projects/pbr-shader/environment.png" title="Environment lighting" alt="Bronze helmet illuminated by environment lighting, showing broad reflections and surface detail" /><p>Skybox SH supplies environment diffuse; reflection probes supply environment specular.</p></article>
-            <article><PBRCapture src="/projects/pbr-shader/custom-bronze-combined.png" title="Combined / Final render" alt="Bronze helmet with direct and environment lighting combined" /><p>Main-light and environment contributions combined.</p></article>
+            <article><PBRCapture src="/projects/pbr-shader/direct-crop.webp" title="Direct lighting" alt="Bronze helmet with direct lighting only: concentrated highlights and mostly dark unlit regions" /><p>Main-light diffuse and specular contributions.</p></article>
+            <article><PBRCapture src="/projects/pbr-shader/environment-crop.webp" title="Environment lighting" alt="Bronze helmet illuminated by environment lighting, showing broad reflections and surface detail" /><p>Skybox SH supplies environment diffuse; reflection probes supply environment specular.</p></article>
+            <article><PBRCapture src="/projects/pbr-shader/custom-bronze-combined-crop.webp" title="Combined / Final render" alt="Bronze helmet with direct and environment lighting combined" /><p>Main-light and environment contributions combined.</p></article>
           </div>
           <p class="lighting-observation">Under this lighting setup, environment reflections dominate the bronze helmet’s appearance, while the main light adds localized highlights.</p>
           <div class="lighting-data" aria-label="Unity lighting data used by the shader">
@@ -69,7 +69,7 @@ const stages = [
 roughness = 1.0 - smoothness;
 alpha = max(roughness * roughness, 0.002);`}</code></pre><p>With a varying Alpha channel, Smoothness = 0.75 does not mean a constant roughness of 0.25.</p></div></div>
         <h3 class="iteration-heading">Project iteration</h3>
-        <div class="columns media-pair"><PBRCapture src="/projects/pbr-shader/initial.png" title="Early project state" alt="Initial bronze helmet with sharp, concentrated highlights and deeper dark regions" /><PBRCapture src="/projects/pbr-shader/custom-bronze-combined.png" title="Final project state" alt="Refined bronze helmet with broader reflections and more continuous surface shading" /></div>
+        <div class="columns media-pair"><PBRCapture src="/projects/pbr-shader/initial-crop.webp" title="Early project state" alt="Initial bronze helmet with sharp, concentrated highlights and deeper dark regions" /><PBRCapture src="/projects/pbr-shader/custom-bronze-combined-crop.webp" title="Final project state" alt="Refined bronze helmet with broader reflections and more continuous surface shading" /></div>
       </div></section>
 
       <section id="reflection" class="wrap chapter reflection"><p class="eyebrow">04 / What I learned</p><h2>From a reflectance model<br />to a working material.</h2><p class="closing">Building this shader connected the BRDF equations to visible material response. Aligning smoothness inputs enabled a more consistent comparison with Standard, while separating direct and environment lighting showed how each contribution shapes the helmet’s highlights and surface detail.</p><h3 class="connection-title">Connecting to my CPU Path Tracer</h3><p class="project-connection">My CPU Path Tracer samples ray paths and uses Monte Carlo estimation to evaluate light transport. This Unity shader evaluates the main light directly and combines it with environment-lighting data prepared by Unity. Together, the projects helped me understand how similar material models can be evaluated under different computational budgets.</p><a class="related" href="/projects/path-tracer">Related study / CPU Path Tracer ↗</a></section>
