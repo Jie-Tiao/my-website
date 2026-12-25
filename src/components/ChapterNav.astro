@@ -1,0 +1,84 @@
+---
+interface Props {
+  chapters: [id: string, label: string][];
+  start?: number;
+}
+const { chapters, start = 1 } = Astro.props;
+---
+
+<nav class="chapter-nav" aria-label="Case study chapters">
+  <div>
+    {chapters.map(([id, label], index) => (
+      <a href={`#${id}`}><span>{String(start + index).padStart(2, '0')}</span>{label}</a>
+    ))}
+  </div>
+</nav>
+
+<style>
+  .chapter-nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--chapter-bg, #f3f1ebf5);
+    backdrop-filter: blur(12px);
+    border-block: 1px solid var(--chapter-border, #d4d5c8);
+  }
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    width: min(1200px, calc(100% - 96px));
+    margin-inline: auto;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    white-space: nowrap;
+    font: 13px/1.4 var(--font-atkinson, Arial), sans-serif;
+    color: #272b26;
+    text-decoration: none;
+  }
+  span { font: 11px monospace; color: var(--chapter-number, #657451); }
+  a:hover, a[aria-current] {
+    color: var(--chapter-accent, #506630);
+    box-shadow: inset 0 -2px var(--chapter-accent, #657a42);
+  }
+  a:focus-visible { outline: 2px solid var(--chapter-accent, #657a42); outline-offset: -2px; }
+  @media (max-width: 900px) { div { width: calc(100% - 48px); } }
+  @media (max-width: 600px) {
+    div { width: calc(100% - 36px); }
+    a { height: 48px; gap: 8px; font-size: 12px; }
+  }
+  @media screen { :global(html) { scroll-padding-top: 76px; } }
+  @media print { .chapter-nav { display: none; } }
+</style>
+
+<script>
+  for (const bar of document.querySelectorAll<HTMLElement>('.chapter-nav > div')) {
+    const items = Array.from(bar.querySelectorAll('a'), link => ({
+      link, section: document.getElementById(link.hash.slice(1))!,
+    }));
+    let current: HTMLAnchorElement | undefined;
+    function update() {
+      const threshold = Math.max(80, window.innerHeight * 0.25);
+      const next = items.filter(item => item.section.getBoundingClientRect().top <= threshold).pop()?.link;
+      if (next === current) return;
+      current?.removeAttribute('aria-current');
+      current = next;
+      if (!next) return;
+      next.setAttribute('aria-current', 'location');
+      const bounds = bar.getBoundingClientRect();
+      const rect = next.getBoundingClientRect();
+      if (rect.left < bounds.left || rect.right > bounds.right) {
+        bar.scrollLeft += rect.left - bounds.left - (bounds.width - rect.width) / 2;
+      }
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+</script>
